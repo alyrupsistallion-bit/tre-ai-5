@@ -1,0 +1,84 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TRE-AI 5.0 — Online Demo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <img src="/assets/tre-ai-logo.png" class="logo">
+      <h1>TRE-AI 5.0</h1>
+      <p>Online demo. Login to continue.</p>
+      <form id="loginForm">
+        <input id="email" placeholder="email" value="admin@treai.local">
+        <input id="password" type="password" placeholder="password" value="admin123">
+        <button type="submit">Login</button>
+      </form>
+      <div id="msg"></div>
+    </div>
+    <div class="right">
+      <div id="appArea" class="hidden"></div>
+    </div>
+  </div>
+  <script>
+  const api = (url, opts)=> fetch(url, opts).then(r=>r.json());
+  document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email=document.getElementById('email').value, password=document.getElementById('password').value;
+    const res = await api('/auth/login', {method:'POST',headers:{'content-type':'application/json'}, body:JSON.stringify({email,password})});
+    if(res.token){ localStorage.setItem('treai_token', res.token); showApp(res.user); } else { document.getElementById('msg').innerText = JSON.stringify(res); }
+  });
+  function showApp(user){ document.getElementById('appArea').innerHTML = '<h2>Welcome '+user.name+' ('+user.role+')</h2><p>This is the online demo shell.</p>'; document.getElementById('appArea').classList.remove('hidden'); }
+  </script>
+
+<script>
+  const api = (url, opts) => fetch(url, opts).then(r => r.json().catch(()=>{}));
+  async function checkAccess() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const accessToken = urlParams.get('access') || localStorage.getItem('treai_access_token');
+    if (!accessToken) return showAccessPrompt();
+    try {
+      const r = await api('/api/validate?token=' + encodeURIComponent(accessToken));
+      if (r && r.ok) {
+        localStorage.setItem('treai_access_token', accessToken);
+        // Reveal login form and continue normal flow
+        document.querySelector('.left').style.display = 'block';
+        return;
+      }
+    } catch(e){ /* ignore */ }
+    return showAccessPrompt('Invalid token — please use the link provided.');
+  }
+  function showAccessPrompt(msg = '') {
+    document.body.innerHTML = `<div style="padding:40px;max-width:700px;margin:40px auto;background:#0b0b0b;border:1px solid rgba(255,0,51,0.06);border-radius:12px;text-align:center;color:#fff">
+      <h2>Access restricted</h2>
+      <p style="color:#ddd">${msg}</p>
+      <p>Use the private link you were given (it includes <code>?access=TOKEN</code>), or paste the token below.</p>
+      <input id="accessInput" placeholder="Paste access token" style="padding:8px;width:60%;margin:8px 0;border-radius:8px;background:#111;color:#fff;border:1px solid #222" />
+      <div><button id="accessBtn" style="padding:10px 16px;background:#ff0033;color:#fff;border:none;border-radius:8px;margin-top:8px">Unlock</button></div>
+    </div>`;
+    document.getElementById('accessBtn').onclick = async () => {
+      const t = document.getElementById('accessInput').value.trim();
+      if (!t) return;
+      const r = await api('/api/validate?token=' + encodeURIComponent(t));
+      if (r && r.ok) {
+        localStorage.setItem('treai_access_token', t);
+        location.reload();
+      } else {
+        alert('Invalid token');
+      }
+    };
+  }
+  // Hide login area initially until validated
+  document.addEventListener('DOMContentLoaded', ()=>{
+    const left = document.querySelector('.left');
+    if (left) left.style.display = 'none';
+    checkAccess();
+  });
+</script>
+
+</body>
+</html>

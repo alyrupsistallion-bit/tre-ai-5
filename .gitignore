@@ -1,0 +1,7 @@
+# Ignore node modules and env
+node_modules/
+.env
+.DS_Store
+.vscode/
+dist/
+build/

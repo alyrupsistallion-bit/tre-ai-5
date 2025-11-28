@@ -1,0 +1,9 @@
+
+body{margin:0;font-family:Arial;background:#000;color:#fff}
+.container{display:flex;height:100vh}
+.left{width:420px;padding:40px;border-right:1px solid rgba(255,0,51,0.08)}
+.right{flex:1;padding:40px}
+.logo{width:120px}
+input{display:block;margin:8px 0;padding:10px;width:100%;border-radius:8px;border:1px solid #333;background:#111;color:#fff}
+button{padding:10px 16px;background:#ff0033;border:none;color:#fff;border-radius:8px;cursor:pointer}
+.hidden{display:none}
